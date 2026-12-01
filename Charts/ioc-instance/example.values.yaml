@@ -77,3 +77,12 @@ ioc-instance:
       serial: ABC123
       host: 10.12.34.5
       bus: 1-2.3
+
+  loadBalancer:
+    # @schema type: array
+    ports:
+      - name: mjpg # @schema required
+        # @schema type: integer; minimum: 1; maximum: 65535; required: true
+        port: 8091
+        # @schema enum: [TCP, UDP, SCTP]
+        protocol: TCP

@@ -238,6 +238,51 @@
                     "type": "object",
                     "unevaluatedProperties": false
                 },
+                "loadBalancer": {
+                    "description": "an optional LoadBalancer Service for extra TCP ports, rendered with or without hostNetwork. Renders only when ip is set and ports is non-empty.",
+                    "type": "object",
+                    "properties": {
+                        "ip": {
+                            "description": "the LoadBalancer IP, an address in a MetalLB pool.",
+                            "type": "string"
+                        },
+                        "ports": {
+                            "description": "ports to serve, each with name and port. protocol defaults to TCP and targetPort is port. See example.values.yaml.",
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "name",
+                                    "port"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "port": {
+                                        "type": "integer",
+                                        "maximum": 65535,
+                                        "minimum": 1
+                                    },
+                                    "protocol": {
+                                        "type": "string",
+                                        "enum": [
+                                            "TCP",
+                                            "UDP",
+                                            "SCTP"
+                                        ]
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        },
+                        "sharedIP": {
+                            "description": "MetalLB allow-shared-ip key. Services with the same key and distinct ports share ip.",
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "location": {
                     "description": "The location where the IOCs will run. Should match location label on nodes if present.",
                     "type": "string"

@@ -57,5 +57,49 @@ spec:
       protocol: UDP
 {{- end }} {{/* end if not .hostNetwork */}}
 
+{{/*
+  A LoadBalancer Service for extra TCP ports, e.g. an ffmpegServer MJPEG
+  stream, rendered with or without hostNetwork. It gives clients an address
+  that follows the pod across nodes. Many IOCs can share one MetalLB IP when
+  they set the same sharedIP key and use distinct ports. MetalLB only shares an
+  IP between pods on different nodes when externalTrafficPolicy is Cluster.
+  The metallb.universe.tf annotation prefix is used because every MetalLB
+  release accepts it; the metallb.io prefix needs 0.14.9 or later.
+*/}}
+{{- $hostNetwork := .hostNetwork }}
+{{- with .loadBalancer }}
+{{- if and .ip .ports }}
+{{- if not $hostNetwork }}
+---
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Release.Name }}-lb
+  labels:
+    app: {{ $.Release.Name }}
+    location: {{ $.Values.global.location }}
+    domain: {{ $.Values.global.domain }}
+    ioc: "true"
+  annotations:
+    metallb.universe.tf/loadBalancerIPs: {{ .ip | quote }}
+    {{- with .sharedIP }}
+    metallb.universe.tf/allow-shared-ip: {{ . | quote }}
+    {{- end }}
+spec:
+  selector:
+    app: {{ $.Release.Name }}
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  ports:
+    {{- range .ports }}
+    - name: {{ .name }}
+      port: {{ .port }}
+      targetPort: {{ .port }}
+      protocol: {{ .protocol | default "TCP" }}
+    {{- end }}
+{{- end }} {{/* end if .ip and .ports */}}
+{{- end }} {{/* end with .loadBalancer */}}
+
 {{- end }} {{/* end with .ioc-instance */}}
 {{- end }} {{/* end define "statefulset" */}}
