@@ -170,6 +170,29 @@ ioc-instance:
   # @schema description: server port for pv access. The UDP broadcast port will be one greater.
   pvaServerPort: 5075
 
+  # A LoadBalancer Service named {{ .Release.Name }}-lb for extra TCP ports,
+  # such as an ffmpegServer MJPEG stream from a hostNetwork camera IOC. It gives
+  # clients one address wherever the pod is scheduled. MetalLB serves it with
+  # externalTrafficPolicy Cluster, so IOCs that set the same sharedIP key and
+  # distinct ports share one IP. Not usable in an ioc-group of more than one
+  # IOC: every IOC gets a copy of the one ioc-instance block, so all would claim
+  # the same IP and ports and MetalLB leaves the extras pending.
+  # Example for a camera IOC on a shared address:
+  #   loadBalancer:
+  #     ip: 172.23.100.50       # e.g. DNS name i05-cameras
+  #     sharedIP: i05-cameras
+  #     ports:
+  #       - name: mjpg
+  #         port: 8091
+  # @schema description: an optional LoadBalancer Service for extra TCP ports, rendered with or without hostNetwork. Renders only when ip is set and ports is non-empty.
+  loadBalancer:
+    # @schema description: the LoadBalancer IP, an address in a MetalLB pool.
+    ip: ""
+    # @schema description: MetalLB allow-shared-ip key. Services with the same key and distinct ports share ip.
+    sharedIP: ""
+    # @schema description: ports to serve, each with name and port. protocol defaults to TCP and targetPort is port. See example.values.yaml.
+    ports: []
+
   # Add simple containers specified by image and command
   # see example.values.yaml for the schema of this list of objects
   # by default these share the resources, mounts, environment and
