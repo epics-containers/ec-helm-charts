@@ -82,7 +82,6 @@ ioc-instance:
     # @schema type: array
     ports:
       - name: mjpg # @schema required
-        # @schema type: integer; minimum: 1; maximum: 65535; required: true
-        port: 8091
+        port: 8091 # @schema required; type: integer; minimum: 1; maximum: 65535
         # @schema enum: [TCP, UDP, SCTP]
         protocol: TCP

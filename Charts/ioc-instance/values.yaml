@@ -174,7 +174,10 @@ ioc-instance:
   # such as an ffmpegServer MJPEG stream from a hostNetwork camera IOC. It gives
   # clients one address wherever the pod is scheduled. MetalLB serves it with
   # externalTrafficPolicy Cluster, so IOCs that set the same sharedIP key and
-  # distinct ports share one IP. Example for a camera IOC on a shared address:
+  # distinct ports share one IP. Not usable in an ioc-group of more than one
+  # IOC: every IOC gets a copy of the one ioc-instance block, so all would claim
+  # the same IP and ports and MetalLB leaves the extras pending.
+  # Example for a camera IOC on a shared address:
   #   loadBalancer:
   #     ip: 172.23.100.50       # e.g. DNS name i05-cameras
   #     sharedIP: i05-cameras

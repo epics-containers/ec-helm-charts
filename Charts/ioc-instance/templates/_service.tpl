@@ -63,8 +63,10 @@ spec:
   that follows the pod across nodes. Many IOCs can share one MetalLB IP when
   they set the same sharedIP key and use distinct ports. MetalLB only shares an
   IP between pods on different nodes when externalTrafficPolicy is Cluster.
-  The metallb.universe.tf annotation prefix is used because every MetalLB
-  release accepts it; the metallb.io prefix needs 0.14.9 or later.
+  The loadBalancerIPs annotation exists from MetalLB 0.13. Its
+  metallb.universe.tf prefix is deprecated since 0.14.9 but still accepted;
+  it is used so that clusters older than 0.14.9 work. MetalLB needs no
+  NodePorts, so none are allocated.
 */}}
 {{- $hostNetwork := .hostNetwork }}
 {{- with .loadBalancer }}
@@ -91,6 +93,7 @@ spec:
     app: {{ $.Release.Name }}
   type: LoadBalancer
   externalTrafficPolicy: Cluster
+  allocateLoadBalancerNodePorts: false
   ports:
     {{- range .ports }}
     - name: {{ .name }}
