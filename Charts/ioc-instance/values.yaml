@@ -174,9 +174,11 @@ ioc-instance:
   # such as an ffmpegServer MJPEG stream from a hostNetwork camera IOC. It gives
   # clients one address wherever the pod is scheduled. MetalLB serves it with
   # externalTrafficPolicy Cluster, so IOCs that set the same sharedIP key and
-  # distinct ports share one IP. Not usable in an ioc-group of more than one
-  # IOC: every IOC gets a copy of the one ioc-instance block, so all would claim
-  # the same IP and ports and MetalLB leaves the extras pending.
+  # distinct ports share one IP. Each port item sets exactly one of port, the
+  # number itself, or env, the name of a variable in this instance's env list
+  # whose value is the number. In an ioc-group use env: every IOC gets a copy of
+  # the one ioc-instance block, and env takes each IOC's port from its own
+  # entry in iocs.
   # Example for a camera IOC on a shared address:
   #   loadBalancer:
   #     ip: 172.23.100.50       # e.g. DNS name i05-cameras
@@ -184,13 +186,27 @@ ioc-instance:
   #     ports:
   #       - name: mjpg
   #         port: 8091
+  # Example for an ioc-group of cameras on a shared address, where the shared
+  # config/ioc.yaml reads the port with HTTP_PORT: "{{ env.HTTP_PORT }}":
+  #   ioc-instance:
+  #     loadBalancer:
+  #       ip: 172.23.100.50
+  #       sharedIP: i05-cameras
+  #       ports:
+  #         - name: mjpg
+  #           env: HTTP_PORT
+  #   iocs:
+  #     - NAME: "02"
+  #       HTTP_PORT: "8080"
+  #     - NAME: "03"
+  #       HTTP_PORT: "8081"
   # @schema description: an optional LoadBalancer Service for extra TCP ports, rendered with or without hostNetwork. Renders only when ip is set and ports is non-empty.
   loadBalancer:
     # @schema description: the LoadBalancer IP, an address in a MetalLB pool.
     ip: ""
     # @schema description: MetalLB allow-shared-ip key. Services with the same key and distinct ports share ip.
     sharedIP: ""
-    # @schema description: ports to serve, each with name and port. protocol defaults to TCP and targetPort is port. See example.values.yaml.
+    # @schema description: ports to serve, each with name and one of port or env (the name of a variable in env holding the port). protocol defaults to TCP and targetPort is the port. See example.values.yaml.
     ports: []
 
   # Add simple containers specified by image and command

@@ -82,6 +82,11 @@ ioc-instance:
     # @schema type: array
     ports:
       - name: mjpg # @schema required
-        port: 8091 # @schema required; type: integer; minimum: 1; maximum: 65535
+        port: 8091 # @schema type: integer; minimum: 1; maximum: 65535
         # @schema enum: [TCP, UDP, SCTP]
         protocol: TCP
+      # A second example item sets env instead of port and carries the oneOf
+      # that makes each item take exactly one of them: an annotation on an
+      # array item itself only reads the item's own line comment, so it needs
+      # a flow mapping. The generator merges the two items into one schema.
+      - {name: http, env: HTTP_PORT} # @schema oneOf: [{required: [port]}, {required: [env]}]
