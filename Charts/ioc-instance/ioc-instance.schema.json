@@ -247,15 +247,28 @@
                             "type": "string"
                         },
                         "ports": {
-                            "description": "ports to serve, each with name and port. protocol defaults to TCP and targetPort is port. See example.values.yaml.",
+                            "description": "ports to serve, each with name and one of port or env (the name of a variable in env holding the port). protocol defaults to TCP and targetPort is the port. See example.values.yaml.",
                             "type": "array",
                             "items": {
-                                "type": "object",
+                                "oneOf": [
+                                    {
+                                        "required": [
+                                            "port"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "env"
+                                        ]
+                                    }
+                                ],
                                 "required": [
-                                    "name",
-                                    "port"
+                                    "name"
                                 ],
                                 "properties": {
+                                    "env": {
+                                        "type": "string"
+                                    },
                                     "name": {
                                         "type": "string"
                                     },
@@ -273,7 +286,7 @@
                                         ]
                                     }
                                 },
-                                "additionalProperties": false
+                                "unevaluatedProperties": false
                             }
                         },
                         "sharedIP": {

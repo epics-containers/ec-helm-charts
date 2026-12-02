@@ -67,8 +67,13 @@ spec:
   metallb.universe.tf prefix is deprecated since 0.14.9 but still accepted;
   it is used so that clusters older than 0.14.9 work. MetalLB needs no
   NodePorts, so none are allocated.
+
+  A port item gives its number as port, or as env: the name of a variable in
+  this instance's env list. In an ioc-group that list includes the IOC's own
+  variables, so each IOC in the group gets its own port.
 */}}
 {{- $hostNetwork := .hostNetwork }}
+{{- $env := .env | default list }}
 {{- with .loadBalancer }}
 {{- if and .ip .ports }}
 {{- if not $hostNetwork }}
@@ -96,9 +101,31 @@ spec:
   allocateLoadBalancerNodePorts: false
   ports:
     {{- range .ports }}
+    {{- if eq (hasKey . "port") (hasKey . "env") }}
+    {{- fail (printf "ERROR - %s: loadBalancer port %q must set exactly one of port or env" $.Release.Name (toString .name)) }}
+    {{- end }}
+    {{- $port := .port }}
+    {{- if hasKey . "env" }}
+    {{- $var := toString .env }}
+    {{- $value := "" }}
+    {{- $found := false }}
+    {{- range $env }}
+    {{- if eq .name $var }}
+    {{- $value = toString .value }}
+    {{- $found = true }}
+    {{- end }}
+    {{- end }}
+    {{- if not $found }}
+    {{- fail (printf "ERROR - %s: loadBalancer port env %s is not in the instance's env list" $.Release.Name $var) }}
+    {{- end }}
+    {{- if or (not (regexMatch "^[0-9]+$" $value)) (lt (atoi $value) 1) (gt (atoi $value) 65535) }}
+    {{- fail (printf "ERROR - %s: loadBalancer port env %s is %q, not an integer from 1 to 65535" $.Release.Name $var $value) }}
+    {{- end }}
+    {{- $port = atoi $value }}
+    {{- end }}
     - name: {{ .name }}
-      port: {{ .port }}
-      targetPort: {{ .port }}
+      port: {{ $port }}
+      targetPort: {{ $port }}
       protocol: {{ .protocol | default "TCP" }}
     {{- end }}
 {{- end }} {{/* end if .ip and .ports */}}
