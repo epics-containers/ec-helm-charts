@@ -18,6 +18,8 @@ ioc-instance derives from the release name.
   {{- fail "ERROR - You must supply at least one IOC in the 'iocs' list" -}}
 {{- end -}}
 
+{{- include "ioc-group.validateUsbDevices" . -}}
+
 {{- $seen := dict -}}
 {{- range $index, $vars := $iocs -}}
 
@@ -52,6 +54,19 @@ ioc-instance derives from the release name.
     {{- fail "ERROR - You must supply an 'ioc-instance' block, shared by every IOC in the group" -}}
   {{- end -}}
   {{- $_ := set $instance "env" (concat ($instance.env | default list) $env) -}}
+
+  {{- /*
+    Give this IOC only the usbDevices tagged with its NAME, without the ioc
+    key, which ioc-instance would otherwise turn into a CEL selector. An IOC
+    with no tagged devices gets an empty list, and so no ResourceClaimTemplate.
+  */ -}}
+  {{- $usbDevices := list -}}
+  {{- range $device := $instance.usbDevices | default list -}}
+    {{- if eq (toString $device.ioc) $name -}}
+      {{- $usbDevices = append $usbDevices (omit $device "ioc") -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $_ := set $instance "usbDevices" $usbDevices -}}
 
   {{- /*
     Synthesise a root context carrying a per instance Release.Name. Every

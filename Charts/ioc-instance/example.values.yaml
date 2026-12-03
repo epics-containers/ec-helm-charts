@@ -72,6 +72,8 @@ ioc-instance:
   # @schema type: array
   usbDevices:
     - name: my-usb # @schema required
+      # @schema type: string; description: ioc-group only: the NAME of the IOC in the group that owns this device.
+      ioc: "01"
       vendor: 04d8
       product: 00a3
       serial: ABC123
