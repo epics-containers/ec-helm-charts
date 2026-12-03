@@ -162,6 +162,7 @@ ioc-instance:
 
   # @schema description: declare usb devices to attach to pod using dynamic resource allocation. Requires Kubernetes >=1.34 (DRA GA).
   # Values must not contain '"' or '\'.
+  # The ioc key is for ioc-group only (see Charts/ioc-group/values.yaml) and is an error on a standalone IOC.
   usbDevices: []
 
   # @schema description: server port for channel access. The caRepeater port will be one greater.
