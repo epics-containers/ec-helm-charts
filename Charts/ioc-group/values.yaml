@@ -35,6 +35,29 @@ global:
 # A variable can also give an IOC its own loadBalancer port, with env: in place
 # of port - see loadBalancer in Charts/ioc-instance/values.yaml.
 #
+# USB devices: every IOC shares the one ioc-instance block, so each entry in
+# ioc-instance.usbDevices must carry an ioc key naming the NAME of the IOC that
+# owns it. Each IOC is given only the devices tagged with its NAME, e.g.
+#
+#   ioc-instance:
+#     usbDevices:
+#       - name: camera
+#         ioc: "01"
+#         vendor: 04d8
+#         product: 00a3
+#         serial: ABC123
+#       - name: camera
+#         ioc: "02"
+#         vendor: 04d8
+#         product: 00a3
+#         serial: ABC124
+#
+#   iocs:
+#     - NAME: "01"
+#       CAMERA_IP: 172.23.0.1
+#     - NAME: "02"
+#       CAMERA_IP: 172.23.0.2
+#
 # @schema description: One entry per IOC instance in this group. Each entry is a map of environment variables appended to ioc-instance.env for that instance alone. Every entry MUST include NAME - its value is appended to the release name to make that IOC's Kubernetes resources unique, and NAME must be unique within the group.
 # @schema type: array
 iocs: []
