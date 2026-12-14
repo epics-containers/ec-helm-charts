@@ -82,10 +82,22 @@ spec:
 
       prune: true
       selfHeal: true
+    {{- /* Resolution order: this service's own syncOptions, then the
+           root-level syncOptions, then the defaults below. The defaults live
+           here rather than in values.yaml because this is a library chart,
+           whose values never reach the including chart. An empty list is
+           honoured and renders no syncOptions at all. */ -}}
+    {{- $syncOptions := list "ApplyOutOfSyncOnly=true" "RespectIgnoreDifferences=true" }}
+    {{- if hasKey $.Values "syncOptions" }}
+    {{- $syncOptions = $.Values.syncOptions }}
+    {{- end }}
+    {{- if hasKey $settings "syncOptions" }}
+    {{- $syncOptions = $settings.syncOptions }}
+    {{- end }}
+    {{- with $syncOptions }}
     syncOptions:
-      # don't restart pods unless there has been a change
-      - ApplyOutOfSyncOnly=true
-      - RespectIgnoreDifferences=true
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
 ---
 {{- end -}}
 {{- end -}}
