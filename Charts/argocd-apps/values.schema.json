@@ -99,8 +99,11 @@
                         "type": "string"
                     },
                     "syncOptions": {
-                        "description": "ArgoCD syncOptions for this service's Application, replacing the root-level syncOptions.",
-                        "type": "array",
+                        "description": "ArgoCD syncOptions for this service's Application, replacing the root-level syncOptions. Leave unset (null) to use the root-level list.",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
                         "items": {
                             "type": "string"
                         }
@@ -139,8 +142,7 @@
         "syncOptions": {
             "description": "ArgoCD syncOptions for every generated Application, replacing the defaults. A service's own syncOptions replaces this list in turn. An empty list renders no syncOptions.",
             "default": [
-                "ApplyOutOfSyncOnly=true",
-                "RespectIgnoreDifferences=true"
+                "ApplyOutOfSyncOnly=true"
             ],
             "type": "array",
             "items": {
