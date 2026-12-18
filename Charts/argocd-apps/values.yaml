@@ -27,6 +27,17 @@ source:
 # @schema default: {}
 versions: {}
 
+# @schema type: array
+# @schema item: string
+# @schema description: ArgoCD syncOptions for every generated Application, replacing the defaults. A service's own syncOptions replaces this list in turn. An empty list renders no syncOptions.
+# @schema default: ["ApplyOutOfSyncOnly=true"]
+syncOptions:
+  # don't restart pods unless there has been a change
+  - ApplyOutOfSyncOnly=true
+  # RespectIgnoreDifferences=true is not a default: on Argo CD 3.6 it can fail
+  # syncs with "Failed to normalize target resources: expected kind, but got
+  # map" (argoproj/argo-cd#30675). Only add it if you also set ignoreDifferences.
+
 # @schema type: [object, null]
 # @schema mergeProperties: true
 services:
@@ -63,6 +74,8 @@ services:
   #                 the previous ones.
   #     removed: set to true to remove the service from the cluster.
   #     enabled: set to false to stop a service.
+  #     syncOptions: optional override for the root-level syncOptions above.
+  #                 Replaces that list, it is not merged with it.
 
   # @schema type: object
   example1:
@@ -128,3 +141,8 @@ services:
     # @schema type: array
     # @schema default: []
     valuesFiles: []
+
+    # @schema type: [array, null]
+    # @schema item: string
+    # @schema description: ArgoCD syncOptions for this service's Application, replacing the root-level syncOptions. Leave unset (null) to use the root-level list.
+    syncOptions:

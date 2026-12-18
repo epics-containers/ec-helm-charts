@@ -82,10 +82,29 @@ spec:
 
       prune: true
       selfHeal: true
+    {{- /* Resolution order: this service's own syncOptions, then the
+           root-level syncOptions, then the defaults below. The defaults live
+           here rather than in values.yaml because this is a library chart,
+           whose values never reach the including chart. Only a list replaces
+           the level below: an empty list renders no syncOptions at all, while
+           a null (a bare key, or one whose items are all commented out) falls
+           through, so it cannot silently drop ApplyOutOfSyncOnly.
+
+           RespectIgnoreDifferences=true is not a default: these Applications
+           set no ignoreDifferences, and on Argo CD 3.6 it fails syncs that
+           include some custom resources with "Failed to normalize target
+           resources: expected kind, but got map" (argoproj/argo-cd#30675). */ -}}
+    {{- $syncOptions := list "ApplyOutOfSyncOnly=true" }}
+    {{- if kindIs "slice" (index $.Values "syncOptions") }}
+    {{- $syncOptions = $.Values.syncOptions }}
+    {{- end }}
+    {{- if kindIs "slice" (index $settings "syncOptions") }}
+    {{- $syncOptions = $settings.syncOptions }}
+    {{- end }}
+    {{- with $syncOptions }}
     syncOptions:
-      # don't restart pods unless there has been a change
-      - ApplyOutOfSyncOnly=true
-      - RespectIgnoreDifferences=true
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
 ---
 {{- end -}}
 {{- end -}}

@@ -98,6 +98,16 @@
                         "default": "",
                         "type": "string"
                     },
+                    "syncOptions": {
+                        "description": "ArgoCD syncOptions for this service's Application, replacing the root-level syncOptions. Leave unset (null) to use the root-level list.",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
                     "targetRevision": {
                         "default": "",
                         "type": "string"
@@ -128,6 +138,16 @@
                 }
             },
             "additionalProperties": false
+        },
+        "syncOptions": {
+            "description": "ArgoCD syncOptions for every generated Application, replacing the defaults. A service's own syncOptions replaces this list in turn. An empty list renders no syncOptions.",
+            "default": [
+                "ApplyOutOfSyncOnly=true"
+            ],
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
         },
         "versions": {
             "description": "Map of group name to target revision (branch, tag, commit), referenced by services.\u003csvc\u003e.group. A service with no group follows source.targetRevision.",
