@@ -75,14 +75,17 @@ The env of the main IOC container, as a YAML list at column 0.
   value: /tmp
 - name: TERM
   value: xterm-256color
-{{- /* Add in the global and instance additional environment vars */}}
-{{- range $ioc.env }}
-- name: {{ .name }}
-  value: {{ .value | quote }}
+{{- /*
+Add in the instance and global additional environment vars. Each entry is
+rendered in full so that valueFrom (e.g. the downward API) passes through;
+a literal value is forced to a string, as Kubernetes requires.
+*/}}
+{{- range concat ($ioc.env | default list) ($top.Values.global.env | default list) }}
+{{- $e := deepCopy . }}
+{{- if not (kindIs "invalid" $e.value) }}
+{{- $_ := set $e "value" (toString $e.value) }}
 {{- end }}
-{{- range $top.Values.global.env }}
-- name: {{ .name }}
-  value: {{ .value | quote }}
+{{ toYaml (list $e) }}
 {{- end }}
 {{- end }} {{/* end define "ioc-instance.env" */}}
 
