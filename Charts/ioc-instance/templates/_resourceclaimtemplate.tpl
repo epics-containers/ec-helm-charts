@@ -17,6 +17,10 @@ spec:
         {{- if not $device.name -}}
           {{- fail "ERROR - each usbDevices entry must have a 'name' field" -}}
         {{- end -}}
+        {{- /* ioc-group strips ioc, so this only fires for a standalone IOC */ -}}
+        {{- if hasKey $device "ioc" -}}
+          {{- fail (printf "ERROR - usbDevices entry '%s' has an 'ioc' key. 'ioc' is only valid inside an ioc-group chart, where it names the IOC in the group that owns the device." $device.name) -}}
+        {{- end -}}
         {{- $attrKeys := without (keys $device | sortAlpha) "name" -}}
         {{- if eq (len $attrKeys) 0 -}}
           {{- fail (printf "ERROR - usbDevices entry '%s' must have at least one selector attribute [vendor, product, serial, host, bus]" $device.name) -}}
