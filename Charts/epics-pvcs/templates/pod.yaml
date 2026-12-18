@@ -106,8 +106,11 @@ spec:
             value: {{ $domain | quote }}
           # globals: {{ .Values.global | quote }}
           {{- range .Values.global.env }}
-          - name: {{ .name }}
-            value: {{ .value | quote }}
+          {{- $e := deepCopy . }}
+          {{- if not (kindIs "invalid" $e.value) }}
+          {{- $_ := set $e "value" (toString $e.value) }}
+          {{- end }}
+          {{- toYaml (list $e) | nindent 10 }}
           {{- end }}
       {{- with .Values.nodeName }}
       nodeName: {{ . }}

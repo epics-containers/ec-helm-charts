@@ -111,6 +111,9 @@ spec:
     {{- $found := false }}
     {{- range $env }}
     {{- if eq .name $var }}
+    {{- if hasKey . "valueFrom" }}
+    {{- fail (printf "ERROR - %s: loadBalancer port env %s is set by valueFrom; it needs a literal value" $.Release.Name $var) }}
+    {{- end }}
     {{- $value = toString .value }}
     {{- $found = true }}
     {{- end }}
