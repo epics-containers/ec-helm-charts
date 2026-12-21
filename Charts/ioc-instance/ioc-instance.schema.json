@@ -435,10 +435,6 @@
                             "host": {
                                 "type": "string"
                             },
-                            "ioc": {
-                                "description": "ioc-group only: the NAME of the IOC in the group that owns this device.",
-                                "type": "string"
-                            },
                             "name": {
                                 "type": "string"
                             },

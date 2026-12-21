@@ -18,9 +18,8 @@ ioc-instance derives from the release name.
   {{- fail "ERROR - You must supply at least one IOC in the 'iocs' list" -}}
 {{- end -}}
 
-{{- include "ioc-group.validateUsbDevices" . -}}
-
 {{- $seen := dict -}}
+{{- $usbOwners := dict -}}
 {{- range $index, $vars := $iocs -}}
 
   {{- if not (kindIs "map" $vars) -}}
@@ -56,16 +55,14 @@ ioc-instance derives from the release name.
   {{- $_ := set $instance "env" (concat ($instance.env | default list) $env) -}}
 
   {{- /*
-    Give this IOC only the usbDevices tagged with its NAME, without the ioc
-    key, which ioc-instance would otherwise turn into a CEL selector. An IOC
-    with no tagged devices gets an empty list, and so no ResourceClaimTemplate.
+    Give this IOC its own copy of usbDevices, with every {{ VAR }} placeholder
+    filled from its variables - see _usbDevices.tpl.
   */ -}}
-  {{- $usbDevices := list -}}
-  {{- range $device := $instance.usbDevices | default list -}}
-    {{- if eq (toString $device.ioc) $name -}}
-      {{- $usbDevices = append $usbDevices (omit $device "ioc") -}}
-    {{- end -}}
-  {{- end -}}
+  {{- $usbDevices := include "ioc-group.usbDevices" (dict
+        "devices" $instance.usbDevices
+        "vars" $vars
+        "name" $name
+        "owners" $usbOwners) | fromJsonArray -}}
   {{- $_ := set $instance "usbDevices" $usbDevices -}}
 
   {{- /*
