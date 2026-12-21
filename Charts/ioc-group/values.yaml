@@ -40,16 +40,16 @@ global:
 #
 #   ioc-instance:
 #     usbDevices:
-#       - name: "mff-{{ NAME }}"
-#         vendor: "0403"
-#         product: "faf0"
+#       - name: "usb-camera-{{ NAME }}"
+#         vendor: "01ab"
+#         product: "23cd"
 #         serial: "{{ SERIAL }}"
 #
 #   iocs:
 #     - NAME: "01"
-#       SERIAL: "37007188"
+#       SERIAL: "ABC123"
 #     - NAME: "02"
-#       SERIAL: "37009846"
+#       SERIAL: "ABC124"
 #
 # Quote values containing {{ }}. Every IOC must define the variables used.
 #
