@@ -17,9 +17,9 @@ spec:
         {{- if not $device.name -}}
           {{- fail "ERROR - each usbDevices entry must have a 'name' field" -}}
         {{- end -}}
-        {{- /* ioc-group resolves every placeholder, so this only fires for a standalone IOC */ -}}
+        {{- /* ioc-group fills placeholders, so this only catches standalone IOCs */ -}}
         {{- if contains "{{" (toJson $device) -}}
-          {{- fail (printf "ERROR - usbDevices entry '%s' contains a {{ VAR }} placeholder. Placeholders are only valid inside an ioc-group chart, where they are filled from each IOC's variables." $device.name) -}}
+          {{- fail (printf "ERROR - usbDevices entry '%s' contains {{ VAR }}, which is only valid in an ioc-group." $device.name) -}}
         {{- end -}}
         {{- $attrKeys := without (keys $device | sortAlpha) "name" -}}
         {{- if eq (len $attrKeys) 0 -}}

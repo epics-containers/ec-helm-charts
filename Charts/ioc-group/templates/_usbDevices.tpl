@@ -1,27 +1,12 @@
 {{- /*
-Resolve ioc-instance.usbDevices for one IOC in the group, returned as JSON.
+Return (as JSON) the usbDevices for one IOC, with {{ VAR }} in string values
+replaced by that IOC's variable VAR.
 
-Every IOC shares the one ioc-instance block, so each usbDevices entry is a
-template instantiated once per IOC: a {{ VAR }} placeholder in any string
-value is replaced with that IOC's variable VAR from its iocs entry, e.g.
+Fails if a VAR is undefined for the IOC, or if two IOCs end up with identical
+selectors (they would compete for one device).
 
-  usbDevices:
-    - name: "mff-{{ NAME }}"
-      vendor: "0403"
-      product: "faf0"
-      serial: "{{ SERIAL }}"
-
-Fails for:
-  - a placeholder naming a variable this IOC does not define
-  - two IOCs whose resolved device has identical selector attributes (every
-    key except name), which would compete for one device - usually a device
-    with no per IOC placeholder
-
-Arguments (a dict):
-  devices - the shared ioc-instance.usbDevices list
-  vars    - this IOC's entry from iocs
-  name    - this IOC's NAME
-  owners  - a dict shared across IOCs, recording which IOC owns each selector
+Args: devices (usbDevices list), vars (the iocs entry), name (its NAME),
+owners (dict of selector -> IOC NAME, shared across IOCs).
 */ -}}
 {{- define "ioc-group.usbDevices" -}}
 {{- $resolved := list -}}
@@ -42,11 +27,7 @@ Arguments (a dict):
   {{- end -}}
   {{- $resolved = append $resolved $out -}}
 
-  {{- /*
-    duplicate selectors across IOCs: build a canonical key from the sorted
-    selector attributes. A device with no selectors is left for ioc-instance
-    to report.
-  */ -}}
+  {{- /* key on sorted selectors; no selectors is reported by ioc-instance */ -}}
   {{- $attrs := list -}}
   {{- range $key := without (keys $out | sortAlpha) "name" -}}
     {{- $attrs = append $attrs (printf "%s=%s" $key (toString (index $out $key))) -}}
@@ -55,7 +36,7 @@ Arguments (a dict):
     {{- $selector := join ", " $attrs -}}
     {{- $owner := get $.owners $selector -}}
     {{- if and $owner (ne $owner $.name) -}}
-      {{- fail (printf "ERROR - usbDevices[%d] resolves to identical selectors [%s] for IOCs '%s' and '%s', which would compete for one device - use a {{ VAR }} placeholder to give each IOC a distinguishing attribute." $index $selector $owner $.name) -}}
+      {{- fail (printf "ERROR - usbDevices[%d] resolves to identical selectors [%s] for IOCs '%s' and '%s' - use a {{ VAR }} to make them differ." $index $selector $owner $.name) -}}
     {{- end -}}
     {{- $_ := set $.owners $selector $.name -}}
   {{- end -}}

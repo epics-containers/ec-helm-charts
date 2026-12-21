@@ -54,10 +54,7 @@ ioc-instance derives from the release name.
   {{- end -}}
   {{- $_ := set $instance "env" (concat ($instance.env | default list) $env) -}}
 
-  {{- /*
-    Give this IOC its own copy of usbDevices, with every {{ VAR }} placeholder
-    filled from its variables - see _usbDevices.tpl.
-  */ -}}
+  {{- /* this IOC's usbDevices, {{ VAR }} filled in - see _usbDevices.tpl */ -}}
   {{- $usbDevices := include "ioc-group.usbDevices" (dict
         "devices" $instance.usbDevices
         "vars" $vars
