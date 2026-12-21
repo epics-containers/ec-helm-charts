@@ -17,6 +17,10 @@ spec:
         {{- if not $device.name -}}
           {{- fail "ERROR - each usbDevices entry must have a 'name' field" -}}
         {{- end -}}
+        {{- /* ioc-group fills placeholders, so this only catches standalone IOCs */ -}}
+        {{- if contains "{{" (toJson $device) -}}
+          {{- fail (printf "ERROR - usbDevices entry '%s' contains {{ VAR }}, which is only valid in an ioc-group." $device.name) -}}
+        {{- end -}}
         {{- $attrKeys := without (keys $device | sortAlpha) "name" -}}
         {{- if eq (len $attrKeys) 0 -}}
           {{- fail (printf "ERROR - usbDevices entry '%s' must have at least one selector attribute [vendor, product, serial, host, bus]" $device.name) -}}

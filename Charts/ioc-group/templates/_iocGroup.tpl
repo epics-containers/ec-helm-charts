@@ -19,6 +19,7 @@ ioc-instance derives from the release name.
 {{- end -}}
 
 {{- $seen := dict -}}
+{{- $usbOwners := dict -}}
 {{- range $index, $vars := $iocs -}}
 
   {{- if not (kindIs "map" $vars) -}}
@@ -52,6 +53,14 @@ ioc-instance derives from the release name.
     {{- fail "ERROR - You must supply an 'ioc-instance' block, shared by every IOC in the group" -}}
   {{- end -}}
   {{- $_ := set $instance "env" (concat ($instance.env | default list) $env) -}}
+
+  {{- /* this IOC's usbDevices, {{ VAR }} filled in - see _usbDevices.tpl */ -}}
+  {{- $usbDevices := include "ioc-group.usbDevices" (dict
+        "devices" $instance.usbDevices
+        "vars" $vars
+        "name" $name
+        "owners" $usbOwners) | fromJsonArray -}}
+  {{- $_ := set $instance "usbDevices" $usbDevices -}}
 
   {{- /*
     Synthesise a root context carrying a per instance Release.Name. Every
